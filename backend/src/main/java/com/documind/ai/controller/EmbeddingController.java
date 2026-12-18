@@ -8,7 +8,7 @@ import com.documind.ai.service.EmbeddingService;
 
 @RestController
 @RequestMapping("/api/embeddings")
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = { "http://localhost:5173", "https://document-mind-ai.vercel.app/" })
 public class EmbeddingController {
 
     private final EmbeddingService embeddingService;
