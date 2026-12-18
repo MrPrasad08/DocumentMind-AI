@@ -15,7 +15,7 @@ import com.documind.ai.service.DocumentSearchService;
 
 @RestController
 @RequestMapping("/api/documents")
-@CrossOrigin(origins = { "http://localhost:5173", "https://document-mind-ai.vercel.app/" })
+@CrossOrigin(origins = { "http://localhost:5173", "https://document-mind-ai.vercel.app" })
 public class DocumentSearchController {
 
     private final DocumentSearchService documentSearchService;

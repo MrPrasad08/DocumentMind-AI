@@ -77,7 +77,7 @@ function DocumentChat() {
             setLoading(true);
             setAction("upload");
 
-            const response = await API.post("/documents/upload", formData);
+            const response = await API.post("api/documents/upload", formData);
 
             setDocumentId(response.data.documentId);
             setUploaded(true);
@@ -118,7 +118,7 @@ function DocumentChat() {
             setAction("summary");
             setSummary("");
 
-            const response = await API.post("/documents/summary", formData);
+            const response = await API.post("api/documents/summary", formData);
 
             setSummary(response.data.summary);
 
@@ -158,7 +158,7 @@ function DocumentChat() {
             setLoading(true);
             setAction("ask");
 
-            const response = await API.post("/documents/chat", {
+            const response = await API.post("api/documents/chat", {
                 question: userQuestion,
                 documentId: documentId
             });

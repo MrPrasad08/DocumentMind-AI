@@ -20,8 +20,7 @@ import com.documind.ai.service.TextChunkingService;
 
 @RestController
 @RequestMapping("/api/documents")
-@CrossOrigin(origins = { "http://localhost:5173", "https://document-mind-ai.vercel.app/" })
-
+@CrossOrigin(origins = { "http://localhost:5173", "https://document-mind-ai.vercel.app" })
 
 public class DocumentController {
 
