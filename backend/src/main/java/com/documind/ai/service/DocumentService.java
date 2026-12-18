@@ -1,3 +1,4 @@
+
 package com.documind.ai.service;
 
 import java.io.IOException;
@@ -13,12 +14,13 @@ public class DocumentService {
 
     public String extractText(MultipartFile file) throws IOException {
 
-        try (PDDocument document =
-                Loader.loadPDF(file.getBytes())) {
+        try (PDDocument document = Loader.loadPDF(file.getBytes())) {
 
             PDFTextStripper stripper = new PDFTextStripper();
 
-            return stripper.getText(document);
+            stripper.setSortByPosition(true);
+
+            return stripper.getText(document).trim();
         }
     }
 }

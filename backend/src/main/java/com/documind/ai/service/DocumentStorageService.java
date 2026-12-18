@@ -12,132 +12,113 @@ import org.springframework.stereotype.Service;
 @Service
 public class DocumentStorageService {
 
-    private final VectorStore vectorStore;
+	private final VectorStore vectorStore;
 
-    private static final int BATCH_SIZE = 10;
-    private static final int MAX_RETRIES = 3;
-    private static final long DELAY_MS = 10000;
+	private static final int BATCH_SIZE = 10;
+	private static final int MAX_RETRIES = 3;
 
-    public DocumentStorageService(VectorStore vectorStore) {
-        this.vectorStore = vectorStore;
-    }
+	public DocumentStorageService(VectorStore vectorStore) {
+		this.vectorStore = vectorStore;
+	}
 
-    public int storeChunks(
-            List<TextChunk> chunks,
-            String fileName,
-            String documentId) {
+	public int storeChunks(List<TextChunk> chunks, String fileName, String documentId) {
 
-        List<Document> documents = new ArrayList<>();
+		List<Document> documents = new ArrayList<>();
 
-        for (TextChunk chunk : chunks) {
+		for (TextChunk chunk : chunks) {
 
-            Map<String, Object> metadata = new HashMap<>();
+			Map<String, Object> metadata = new HashMap<>();
 
-            metadata.put("documentId", documentId);
-            metadata.put("fileName", fileName);
-            metadata.put("chunkNumber", chunk.getChunkNumber());
+			metadata.put("documentId", documentId);
+			metadata.put("fileName", fileName);
+			metadata.put("chunkNumber", chunk.getChunkNumber());
 
-            Document document = new Document(
-                    chunk.getContent(),
-                    metadata
-            );
+			Document document = new Document(chunk.getContent(), metadata);
 
-            documents.add(document);
-        }
+			documents.add(document);
+		}
 
-        int totalStored = 0;
+		int totalStored = 0;
 
-        for (int i = 0; i < documents.size(); i += BATCH_SIZE) {
+		for (int i = 0; i < documents.size(); i += BATCH_SIZE) {
 
-            int end = Math.min(i + BATCH_SIZE, documents.size());
+			int end = Math.min(i + BATCH_SIZE, documents.size());
 
-            List<Document> batch = documents.subList(i, end);
+			List<Document> batch = documents.subList(i, end);
 
-            addBatchWithRetry(batch);
+			addBatchWithRetry(batch);
 
-            totalStored += batch.size();
+			totalStored += batch.size();
 
-            System.out.println(
-                    "Stored " + totalStored +
-                    " / " + documents.size() + " chunks"
-            );
+			System.out.println("Stored " + totalStored + " / " + documents.size() + " chunks");
 
-            if (end < documents.size()) {
-                sleep(DELAY_MS);
-            }
-        }
+		}
 
-        return totalStored;
-    }
+		return totalStored;
+	}
 
-    private void addBatchWithRetry(List<Document> batch) {
+	private void addBatchWithRetry(List<Document> batch) {
 
-        for (int attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+		for (int attempt = 1; attempt <= MAX_RETRIES; attempt++) {
 
-            try {
+			try {
 
-                vectorStore.add(batch);
+				vectorStore.add(batch);
 
-                return;
+				return;
 
-            } catch (RuntimeException e) {
+			} catch (RuntimeException e) {
 
-                if (!isRateLimitError(e) || attempt == MAX_RETRIES) {
-                    throw e;
-                }
+				if (!isRateLimitError(e) || attempt == MAX_RETRIES) {
+					throw e;
+				}
 
-                long retryDelay = 15000L * attempt;
+				long retryDelay = 15000L * attempt;
 
-                System.out.println(
-                        "Gemini rate limit reached. Retry " +
-                        attempt + " of " + MAX_RETRIES +
-                        " after " + retryDelay / 1000 + " seconds."
-                );
+				System.out.println("Gemini rate limit reached. Retry " + attempt + " of " + MAX_RETRIES + " after "
+						+ retryDelay / 1000 + " seconds.");
 
-                sleep(retryDelay);
-            }
-        }
-    }
+				sleep(retryDelay);
+			}
+		}
+	}
 
-    private boolean isRateLimitError(Throwable error) {
+	private boolean isRateLimitError(Throwable error) {
 
-        Throwable current = error;
+		Throwable current = error;
 
-        while (current != null) {
+		while (current != null) {
 
-            String message = current.getMessage();
+			String message = current.getMessage();
 
-            if (message != null) {
+			if (message != null) {
 
-                String lowerMessage = message.toLowerCase();
+				String lowerMessage = message.toLowerCase();
 
-                if (lowerMessage.contains("429")
-                        || lowerMessage.contains("rate limit")
-                        || lowerMessage.contains("quota exceeded")) {
+				if (lowerMessage.contains("429") || lowerMessage.contains("rate limit")
+						|| lowerMessage.contains("quota exceeded")) {
 
-                    return true;
-                }
-            }
+					return true;
+				}
+			}
 
-            current = current.getCause();
-        }
+			current = current.getCause();
+		}
 
-        return false;
-    }
+		return false;
+	}
 
-    private void sleep(long milliseconds) {
+	private void sleep(long milliseconds) {
 
-        try {
+		try {
 
-            Thread.sleep(milliseconds);
+			Thread.sleep(milliseconds);
 
-        } catch (InterruptedException e) {
+		} catch (InterruptedException e) {
 
-            Thread.currentThread().interrupt();
+			Thread.currentThread().interrupt();
 
-            throw new IllegalStateException(
-                    "Document processing interrupted", e
-            );
-        }
-    }
+			throw new IllegalStateException("Document processing interrupted", e);
+		}
+	}
 }

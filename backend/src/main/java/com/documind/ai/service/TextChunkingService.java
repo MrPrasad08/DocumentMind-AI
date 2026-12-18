@@ -8,8 +8,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class TextChunkingService {
 
-    private static final int CHUNK_SIZE = 1000;
-    private static final int OVERLAP = 150;
+    private static final int CHUNK_SIZE = 2000;
+    private static final int OVERLAP = 200;
 
     public List<TextChunk> splitText(String text) {
 
